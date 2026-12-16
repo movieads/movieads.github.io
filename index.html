@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08060f">
+<meta name="description" content="霓虹影视地址发布页，收藏防走失">
+<title>霓虹影视 · 地址发布页</title>
+<style>
+/* ==========================================================================
+   霓虹影视 · 地址发布页 设计稿（单文件、零外部依赖，可直接丢 GitHub Pages）
+   设计 Token 全部取自站点 app.css（深色主题）：
+   bg #08060f / surface #141026 / surface-hi #1c1733 / accent #7c6cf6
+   violet #c3b0ff / gold #e6c37c / text #ece9ff / dim #a49dc8 / mute #6d668f
+   ========================================================================== */
+:root{
+  --bg:#08060f;
+  --surface:#141026;
+  --surface-hi:#1c1733;
+  --line:rgba(146,126,226,.13);
+  --line-hi:rgba(160,140,245,.34);
+  --text:#ece9ff;
+  --text-dim:#a49dc8;
+  --text-mute:#6d668f;
+  --accent:#7c6cf6;
+  --violet:#c3b0ff;
+  --gold:#e6c37c;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  min-height:100dvh;
+  color:var(--text);
+  font-family:"HarmonyOS Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow-x:hidden;
+
+  /* 与站点 body 完全一致的四层背景：顶部紫光×2 + 46px 网格 + 磨砂噪点 */
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 18% -12%, rgba(108,86,220,.20), transparent 62%),
+    radial-gradient(900px 460px at 88% -6%, rgba(78,58,170,.14), transparent 60%),
+    linear-gradient(rgba(146,126,226,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(146,126,226,.045) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-size:100% 100%,100% 100%,46px 46px,46px 46px,180px 180px;
+  background-repeat:no-repeat,no-repeat,repeat,repeat,repeat;
+  background-attachment:fixed;
+}
+
+/* 屏幕中央的紫色聚光：把视线聚到 LOGO 上（同色系，比站点背景略加一层，不换底） */
+body::before{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(620px 440px at 50% 38%, rgba(124,108,246,.15), transparent 70%);
+}
+
+/* 顶部 4px 彩虹条 —— 站点顶栏的记忆点，在发布页保留做品牌延续 */
+.rainbow{
+  position:fixed; left:0; right:0; top:0; height:4px; z-index:6;
+  background:linear-gradient(90deg,
+    #ff5f6d 0%,#ff8a5b 16%,#f7c948 33%,
+    #4ad991 52%,#3ea8ff 70%,#7c6cf6 86%,#c86bff 100%);
+  box-shadow:0 0 16px rgba(124,108,246,.45);
+}
+
+/* ── 主舞台：整块内容水平 + 垂直居中 ─────────────────────────────── */
+.stage{
+  position:relative; z-index:1;
+  flex:1;
+  width:100%; max-width:560px;
+  padding:56px 24px 16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
+/* ── LOGO（与站点同一份 NEON 霓虹管 SVG）───────────────────────────── */
+.brand{display:flex; flex-direction:column; align-items:center;}
+.neon-svg{
+  display:block; overflow:visible;
+  width:clamp(196px, 46vw, 256px);
+  height:auto;
+  margin:0 auto;
+}
+.ns-layer{stroke-linejoin:round; stroke-linecap:round;}
+.ns-glow.a{--o:1;   stroke-width:6.6px; filter:blur(5px);}
+.ns-glow.b{--o:.6;  stroke-width:9px;   filter:blur(12px);}
+.ns-tube  {--o:1;   stroke-width:4.8px; filter:blur(.2px);}
+.ns-core  {--o:.6;  stroke-width:1.1px;}
+
+/* 站点同款「嗞嗞打火 → 亮起」启辉动画，只跑一遍 */
+@keyframes ns-strike{
+  0%{opacity:0;} 4%{opacity:var(--o);} 8%{opacity:calc(var(--o)*.06);}
+  13%{opacity:calc(var(--o)*.95);} 17%{opacity:calc(var(--o)*.2);}
+  24%{opacity:var(--o);} 29%{opacity:calc(var(--o)*.45);}
+  36%{opacity:var(--o);} 41%{opacity:calc(var(--o)*.72);} 50%,100%{opacity:var(--o);}
+}
+@keyframes ns-bloom{
+  0%{opacity:0;} 12%{opacity:calc(var(--o)*.35);} 18%{opacity:calc(var(--o)*.1);}
+  30%{opacity:calc(var(--o)*.7);} 44%{opacity:calc(var(--o)*.35);} 60%{opacity:calc(var(--o)*1.12);}
+  72%{opacity:calc(var(--o)*.85);} 100%{opacity:var(--o);}
+}
+@keyframes ns-thread{
+  0%{opacity:0;} 9%{opacity:calc(var(--o)*.8);} 15%{opacity:calc(var(--o)*.05);}
+  28%{opacity:var(--o);} 35%{opacity:calc(var(--o)*.4);} 46%,100%{opacity:var(--o);}
+}
+.ns-tube  {animation:ns-strike .92s var(--ease) both;}
+.ns-glow.a{animation:ns-bloom 1.15s var(--ease) .04s both;}
+.ns-glow.b{animation:ns-bloom 1.25s var(--ease) .1s both;}
+.ns-core  {animation:ns-thread .86s var(--ease) .1s both;}
+
+.brand-name{
+  margin:18px 0 0;
+  font-size:30px;
+  font-weight:700;
+  letter-spacing:.2em;
+  text-indent:.2em; /* 补掉末字后的字距，视觉真正居中 */
+  color:#f2efff;
+  text-shadow:0 0 26px rgba(124,108,246,.5), 0 0 60px rgba(124,108,246,.22);
+}
+
+.badge{
+  margin-top:16px;
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 15px;
+  border-radius:999px;
+  border:1px solid rgba(160,140,245,.28);
+  background:rgba(124,108,246,.12);
+  color:var(--violet);
+  font-size:12.5px;
+  letter-spacing:.1em;
+  line-height:1.4;
+}
+.badge i{
+  width:6px; height:6px; border-radius:50%;
+  background:linear-gradient(135deg,#5cc8ff,#bb57ff);
+  box-shadow:0 0 8px rgba(124,108,246,.95);
+}
+
+/* 分隔线：中段亮、两端淡出的小菱形线 */
+.rule{
+  width:min(300px, 72%); height:1px; margin:30px 0 26px;
+  background:linear-gradient(90deg, transparent, rgba(160,140,245,.42), transparent);
+  position:relative;
+}
+.rule::after{
+  content:""; position:absolute; left:50%; top:50%;
+  width:5px; height:5px;
+  transform:translate(-50%,-50%) rotate(45deg);
+  background:#7c6cf6;
+  box-shadow:0 0 10px rgba(124,108,246,.9);
+}
+
+/* ── 备用网址卡片 ──────────────────────────────────────────────────── */
+.links{
+  width:100%; max-width:420px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.url-card{
+  position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  width:100%;
+  padding:17px 54px;
+  border-radius:16px;
+  text-decoration:none;
+  color:inherit;
+  border:1px solid var(--line);
+  background:linear-gradient(165deg, rgba(28,23,51,.92), rgba(15,12,30,.86));
+  box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.035);
+  transition:transform .22s var(--ease), border-color .22s var(--ease), box-shadow .22s var(--ease), background .22s var(--ease);
+}
+.url-card:active{transform:scale(.985);}
+.url-tag{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12px; letter-spacing:.14em;
+  color:var(--text-dim);
+}
+.url-tag::before{
+  content:""; width:5px; height:5px; border-radius:50%;
+  background:linear-gradient(135deg,#5cc8ff,#bb57ff);
+  box-shadow:0 0 8px rgba(124,108,246,.85);
+}
+.url-main{
+  font-size:20px; font-weight:600;
+  letter-spacing:.015em;
+  color:#f2efff;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+  word-break:break-all;
+}
+.url-arrow{
+  position:absolute; right:16px; top:50%;
+  width:34px; height:34px;
+  transform:translateY(-50%);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid rgba(160,140,245,.22);
+  background:rgba(255,255,255,.03);
+  color:var(--violet);
+  transition:background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+}
+.url-arrow svg{width:15px; height:15px;}
+.url-card:hover, .url-card:focus-visible{
+  border-color:rgba(160,140,245,.55);
+  background:linear-gradient(165deg, rgba(34,28,62,.95), rgba(17,14,34,.9));
+  box-shadow:0 14px 36px rgba(0,0,0,.45), 0 0 30px rgba(124,108,246,.18), inset 0 1px 0 rgba(255,255,255,.05);
+  transform:translateY(-2px);
+}
+.url-card:hover .url-arrow, .url-card:focus-visible .url-arrow{
+  background:linear-gradient(135deg,#8171f5,#6553e0);
+  border-color:transparent; color:#fff;
+  transform:translateY(-50%) translate(2px,-2px);
+}
+.url-card:focus-visible{outline:2px solid var(--violet); outline-offset:3px;}
+
+/* ── 收藏按钮 ──────────────────────────────────────────────────────── */
+.actions{margin-top:28px; display:flex; flex-direction:column; align-items:center; gap:14px;}
+.fav-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  height:48px; padding:0 32px;
+  border:none; border-radius:999px;
+  color:#fff; font:inherit; font-size:15px; font-weight:600; letter-spacing:.06em;
+  cursor:pointer;
+  background:linear-gradient(135deg,#8171f5,#6553e0);
+  box-shadow:0 10px 28px rgba(101,83,224,.42), inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .18s var(--ease), box-shadow .18s var(--ease), filter .18s var(--ease);
+}
+.fav-btn svg{width:18px; height:18px;}
+.fav-btn svg path{
+  fill:transparent; stroke:currentColor; stroke-width:1.7;
+  stroke-linejoin:round; stroke-linecap:round;
+  transition:fill .18s var(--ease), stroke .18s var(--ease);
+}
+.fav-btn:hover{filter:brightness(1.1); transform:translateY(-1px); box-shadow:0 14px 34px rgba(101,83,224,.5), inset 0 1px 0 rgba(255,255,255,.2);}
+.fav-btn:hover svg path{fill:var(--gold); stroke:var(--gold);}
+.fav-btn:active{transform:translateY(0) scale(.98);}
+.fav-btn:focus-visible{outline:2px solid var(--violet); outline-offset:3px;}
+
+.hint{
+  margin:18px 0 0;
+  font-size:12.5px; line-height:1.8;
+  color:var(--text-dim);
+  opacity:.88;
+  letter-spacing:.02em;
+}
+
+/* 页脚 */
+.site-foot{
+  position:relative; z-index:1;
+  width:100%; max-width:560px;
+  padding:20px 24px 26px;
+  text-align:center;
+  font-size:11.5px; line-height:1.85;
+  color:rgba(109,102,143,.86);
+  letter-spacing:.02em;
+}
+.site-foot b{color:rgba(164,157,200,.75); font-weight:500;}
+
+/* 入场：只淡入上移，用 backwards 保证结束后不压住 hover 的 transform */
+@keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.brand{animation:rise .7s var(--ease) backwards;}
+.rule{animation:rise .7s var(--ease) .08s backwards;}
+.links{animation:rise .7s var(--ease) .14s backwards;}
+.actions{animation:rise .7s var(--ease) .2s backwards;}
+.hint{animation:rise .7s var(--ease) .26s backwards;}
+
+/* ── 收藏引导弹窗 ──────────────────────────────────────────────────── */
+.modal{
+  position:fixed; inset:0; z-index:20;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .22s ease, visibility .22s;
+}
+.modal.open{opacity:1; visibility:visible; pointer-events:auto;}
+.modal-backdrop{
+  position:absolute; inset:0;
+  background:rgba(4,3,10,.74);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+.modal-card{
+  position:relative;
+  width:min(100%, 372px);
+  padding:26px 22px 20px;
+  border-radius:20px;
+  text-align:center;
+  background:linear-gradient(165deg, rgba(30,24,56,.97), rgba(15,12,30,.98));
+  border:1px solid rgba(160,140,245,.3);
+  box-shadow:0 28px 60px rgba(0,0,0,.62), 0 0 46px rgba(124,108,246,.14), inset 0 1px 0 rgba(255,255,255,.06);
+  transform:translateY(12px) scale(.97);
+  transition:transform .26s var(--ease);
+}
+.modal.open .modal-card{transform:none;}
+.modal-x{
+  position:absolute; top:10px; right:10px;
+  width:34px; height:34px; border:none; border-radius:50%;
+  background:transparent; color:var(--text-mute);
+  font-size:20px; line-height:1; cursor:pointer;
+  transition:background .18s, color .18s;
+}
+.modal-x:hover{background:rgba(255,255,255,.06); color:var(--text);}
+.modal-star{
+  width:52px; height:52px; margin:0 auto 12px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(124,108,246,.16);
+  border:1px solid rgba(160,140,245,.32);
+  box-shadow:0 0 24px rgba(124,108,246,.25);
+  color:var(--gold);
+}
+.modal-star svg{width:24px; height:24px;}
+.modal-card h2{margin:0; font-size:17.5px; font-weight:650; letter-spacing:.04em; color:#f2efff;}
+.modal-sub{margin:7px 0 16px; font-size:12.5px; color:var(--text-dim); line-height:1.7;}
+.steps{
+  margin:0 0 18px; padding:0; list-style:none;
+  display:flex; flex-direction:column; gap:8px;
+  text-align:left;
+}
+.steps li{
+  display:flex; align-items:flex-start; gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.032);
+  border:1px solid rgba(146,126,226,.1);
+  font-size:13.5px; line-height:1.6; color:var(--text);
+}
+.steps .no{
+  flex:none; margin-top:1px;
+  width:19px; height:19px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:#fff;
+  background:linear-gradient(135deg,#8171f5,#6553e0);
+}
+kbd{
+  display:inline-block; padding:1px 6px; margin:0 1px;
+  border-radius:5px; font-family:inherit; font-size:12px; font-weight:600;
+  color:var(--violet);
+  background:rgba(124,108,246,.14);
+  border:1px solid rgba(160,140,245,.3);
+  box-shadow:0 1px 0 rgba(0,0,0,.35);
+}
+.modal-actions{display:flex; gap:10px;}
+.btn-copy{
+  flex:1; height:42px; border-radius:12px; border:none;
+  font:inherit; font-size:13.5px; font-weight:600; letter-spacing:.03em;
+  color:#fff; cursor:pointer;
+  background:linear-gradient(135deg,#8171f5,#6553e0);
+  box-shadow:0 8px 20px rgba(101,83,224,.34);
+  transition:filter .18s, transform .18s, background .18s;
+}
+.btn-copy:hover{filter:brightness(1.1); transform:translateY(-1px);}
+.btn-copy:active{transform:scale(.98);}
+.btn-copy.ok{background:linear-gradient(135deg,#2fa572,#1f8a5c); box-shadow:0 8px 20px rgba(47,165,114,.28);}
+.btn-ghost{
+  flex:none; height:42px; padding:0 18px; border-radius:12px;
+  background:transparent;
+  border:1px solid var(--line-hi);
+  color:var(--text-dim);
+  font:inherit; font-size:13.5px; cursor:pointer;
+  transition:background .18s, color .18s;
+}
+.btn-ghost:hover{background:rgba(124,108,246,.1); color:var(--text);}
+
+/* 复制成功的小轻提示 */
+.toast{
+  position:fixed; left:50%; bottom:34px; z-index:40;
+  transform:translate(-50%, 10px);
+  padding:9px 18px; border-radius:999px;
+  background:rgba(28,23,51,.96);
+  border:1px solid rgba(160,140,245,.35);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  color:var(--text); font-size:12.5px; letter-spacing:.03em;
+  opacity:0; pointer-events:none;
+  transition:opacity .22s ease, transform .22s var(--ease);
+}
+.toast.on{opacity:1; transform:translate(-50%, 0);}
+
+/* ── 响应式 ───────────────────────────────────────────────────────── */
+@media (max-width: 480px){
+  .stage{padding:44px 18px 10px;}
+  .brand-name{font-size:24px; margin-top:16px; letter-spacing:.18em; text-indent:.18em;}
+  .badge{font-size:11.5px; padding:5px 13px;}
+  .rule{margin:24px 0 22px;}
+  .url-card{padding:15px 46px;}
+  .url-main{font-size:17px;}
+  .url-arrow{right:11px; width:30px; height:30px;}
+  .url-arrow svg{width:13px; height:13px;}
+  .fav-btn{height:46px; padding:0 28px; font-size:14.5px;}
+  .site-foot{padding:16px 18px 22px;}
+}
+@media (max-width: 340px){
+  .url-main{font-size:15px; letter-spacing:0;}
+  .url-card{padding:14px 40px;}
+}
+/* 横屏手机 / 矮屏：保证不被裁掉，改为顶部对齐可滚动 */
+@media (max-height: 560px){
+  .stage{justify-content:flex-start; padding-top:56px;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important;}
+  .ns-layer{opacity:var(--o);}
+}
+</style>
+</head>
+<body>
+
+<div class="rainbow" aria-hidden="true"></div>
+
+<main class="stage">
+
+  <!-- LOGO：与站点同一份内联 SVG（四层描边：远光 / 近光 / 灯管 / 灯丝） -->
+  <div class="brand">
+    <svg class="neon-svg" viewBox="-4 -4 116 38" role="img" aria-label="NEON">
+      <defs>
+        <linearGradient id="nsGrad" x1="0" y1="0" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#c6f4ff"/>
+          <stop offset=".18" stop-color="#5cc8ff"/>
+          <stop offset=".38" stop-color="#7a8cff"/>
+          <stop offset=".7" stop-color="#a06bff"/>
+          <stop offset=".86" stop-color="#bb57ff"/>
+          <stop offset="1" stop-color="#d043ff"/>
+        </linearGradient>
+      </defs>
+      <g class="ns-layer ns-glow b" fill="none" stroke="url(#nsGrad)">
+        <path d="M3,27 V3 L19,27 V3"/>
+        <path d="M3,3 V27 M3,3 H19 M3,15 H16 M3,27 H19" transform="translate(28,0)"/>
+        <path d="M2,15 a9,12.5 0 1,0 18,0 a9,12.5 0 1,0 -18,0" transform="translate(56,0)"/>
+        <path d="M3,27 V3 L19,27 V3" transform="translate(84,0)"/>
+      </g>
+      <g class="ns-layer ns-glow a" fill="none" stroke="url(#nsGrad)">
+        <path d="M3,27 V3 L19,27 V3"/>
+        <path d="M3,3 V27 M3,3 H19 M3,15 H16 M3,27 H19" transform="translate(28,0)"/>
+        <path d="M2,15 a9,12.5 0 1,0 18,0 a9,12.5 0 1,0 -18,0" transform="translate(56,0)"/>
+        <path d="M3,27 V3 L19,27 V3" transform="translate(84,0)"/>
+      </g>
+      <g class="ns-layer ns-tube" fill="none" stroke="url(#nsGrad)">
+        <path d="M3,27 V3 L19,27 V3"/>
+        <path d="M3,3 V27 M3,3 H19 M3,15 H16 M3,27 H19" transform="translate(28,0)"/>
+        <path d="M2,15 a9,12.5 0 1,0 18,0 a9,12.5 0 1,0 -18,0" transform="translate(56,0)"/>
+        <path d="M3,27 V3 L19,27 V3" transform="translate(84,0)"/>
+      </g>
+      <g class="ns-layer ns-core" fill="none" stroke="#fff">
+        <path d="M3,27 V3 L19,27 V3"/>
+        <path d="M3,3 V27 M3,3 H19 M3,15 H16 M3,27 H19" transform="translate(28,0)"/>
+        <path d="M2,15 a9,12.5 0 1,0 18,0 a9,12.5 0 1,0 -18,0" transform="translate(56,0)"/>
+        <path d="M3,27 V3 L19,27 V3" transform="translate(84,0)"/>
+      </g>
+    </svg>
+    <h1 class="brand-name">霓虹影视</h1>
+    <span class="badge"><i></i>永久发布页 · 请收藏防走失</span>
+  </div>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- 备用网址：整卡可点，新窗口打开 -->
+  <nav class="links" aria-label="备用网址">
+    <a class="url-card" href="https://neontv.cn" target="_blank" rel="noopener">
+      <span class="url-tag">备用网址 1</span>
+      <span class="url-main">https://neontv.cn</span>
+      <span class="url-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </span>
+    </a>
+    <a class="url-card" href="https://neontv.cc" target="_blank" rel="noopener">
+      <span class="url-tag">备用网址 2</span>
+      <span class="url-main">https://neontv.cc</span>
+      <span class="url-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </span>
+    </a>
+  </nav>
+
+  <!-- 收藏按钮：点开分平台引导（浏览器拦截程序化加书签，用「尝试原生 + 引导 + 复制地址」兜底） -->
+  <div class="actions">
+    <button class="fav-btn" id="favBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9l2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 17.47l-5.7 3l1.09-6.36-4.62-4.5 6.38-.93z"/></svg>
+      收藏本页
+    </button>
+  </div>
+
+  <p class="hint">如遇无法访问，请尝试切换备用网址 · 收藏本页可随时找回</p>
+
+</main>
+
+<footer class="site-foot">
+  <b>霓虹影视</b> · 地址发布页<br>
+  本站所有影片信息与播放地址均来自第三方资源站，本站不存储任何视频文件。
+</footer>
+
+<!-- 收藏引导弹窗 -->
+<div class="modal" id="favModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="favTitle">
+    <button class="modal-x" type="button" data-close aria-label="关闭">×</button>
+    <div class="modal-star" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.9l2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 17.47l-5.7 3l1.09-6.36-4.62-4.5 6.38-.93z"/></svg>
+    </div>
+    <h2 id="favTitle">把本页加入收藏</h2>
+    <p class="modal-sub" id="favSub">收藏后，无论网址怎么变都能从这里找回</p>
+    <ol class="steps" id="favSteps"></ol>
+    <div class="modal-actions">
+      <button class="btn-copy" id="copyBtn" type="button">复制本页网址</button>
+      <button class="btn-ghost" type="button" data-close>我知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var modal = document.getElementById('favModal');
+  var favBtn = document.getElementById('favBtn');
+  var stepsEl = document.getElementById('favSteps');
+  var copyBtn = document.getElementById('copyBtn');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  /* 平台识别：只用 UA + 触控特征，不引入任何依赖 */
+  function detect() {
+    var ua = navigator.userAgent || '';
+    if (/MicroMessenger/i.test(ua)) return 'wechat';
+    if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'desktop';
+  }
+
+  /* 各平台的「收藏」引导步骤（浏览器都不允许网页直接加书签，只能给路径） */
+  var GUIDE = {
+    ios: [
+      '点击浏览器底部的「分享」图标（方框带向上箭头）',
+      '在菜单中选择「添加书签」或「添加到主屏幕」'
+    ],
+    android: [
+      '点击浏览器右上角的「⋮」菜单',
+      '选择「收藏」或「添加到书签」'
+    ],
+    wechat: [
+      '点击右上角「···」菜单',
+      '选「在浏览器打开」，再按浏览器的方式收藏'
+    ],
+    desktop: [
+      '按 <kbd>Ctrl</kbd> + <kbd>D</kbd>（Mac 为 <kbd>⌘</kbd> + <kbd>D</kbd>）',
+      '在弹出的小窗里点「完成 / 保存」'
+    ]
+  };
+
+  function renderSteps() {
+    var list = GUIDE[detect()] || GUIDE.desktop;
+    stepsEl.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+      var li = document.createElement('li');
+      var no = document.createElement('span');
+      no.className = 'no';
+      no.textContent = String(i + 1);
+      var txt = document.createElement('span');
+      txt.innerHTML = list[i];
+      li.appendChild(no);
+      li.appendChild(txt);
+      stepsEl.appendChild(li);
+    }
+  }
+
+  function openModal() {
+    renderSteps();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  /* 收藏按钮：先尽力调原生（个别内核可用），无论成败都给分平台引导 */
+  favBtn.addEventListener('click', function () {
+    try {
+      if (window.external && typeof window.external.AddFavorite === 'function') {
+        window.external.AddFavorite(window.location.href, document.title);
+      }
+    } catch (e) {}
+    openModal();
+  });
+
+  modal.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-close]')) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  /* 复制本页网址：Clipboard API 优先，老浏览器退到 execCommand */
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+  copyBtn.addEventListener('click', function () {
+    var url = window.location.href;
+    var done = function () {
+      copyBtn.textContent = '已复制 ✓';
+      copyBtn.classList.add('ok');
+      showToast('已复制本页网址');
+      setTimeout(function () {
+        copyBtn.textContent = '复制本页网址';
+        copyBtn.classList.remove('ok');
+      }, 2200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () {
+        if (fallbackCopy(url)) done(); else showToast('复制失败，请手动长按地址栏复制');
+      });
+    } else if (fallbackCopy(url)) {
+      done();
+    } else {
+      showToast('复制失败，请手动长按地址栏复制');
+    }
+  });
+
+  /* 仅预览用：地址后带 #fav 时自动打开弹窗（正式部署可删这 3 行） */
+  if (location.hash === '#fav') {
+    setTimeout(openModal, 900);
+  }
+})();
+</script>
+</body>
+</html>
